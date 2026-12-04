@@ -1,0 +1,30 @@
+# Local values for `wrangler dev` / `npm run preview` (the Worker build).
+# Copy to .dev.vars.production (gitignored). Hyperdrive is selected with
+# --env production. For LOCAL emulation, export this in your shell:
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://...
+# Use a disposable loopback PostgreSQL database for tests that change data.
+# Do not add DATABASE_URL or the origin password to Worker secrets.
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+WHOOP_CLIENT_ID=
+WHOOP_CLIENT_SECRET=
+# wrangler dev presents requests with the host of the production route in
+# wrangler.jsonc as their Origin, so the origin checks on POST routes pass
+# only with that host here (the value below is this deployment's). Links the
+# app writes into pages, such as the TV's join QR, then point at that host.
+APP_URL=http://leaderboard.code-alumni.de
+AUTH_SECRET=
+AUTH_SECRET_PREVIOUS=
+# Legacy mode only; university mode asks for no invite code.
+INVITE_CODE=
+CRON_SECRET=
+# University mode: set all three (SUPABASE_URL, SUPABASE_ANON_KEY,
+# ELIGIBLE_DOMAIN) or leave all three empty. Some but not all shows
+# "Joining is paused".
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+ELIGIBLE_DOMAIN=
+APPLE_ENABLED=
+OPERATOR_CONTACT=
+CSP_REPORT_ONLY=

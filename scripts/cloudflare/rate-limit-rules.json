@@ -1,0 +1,60 @@
+{
+  "free": {
+    "rules": [
+      {
+        "description": "Leaderboard: 300 non-asset requests per IP per 10 s, zone-wide (Free has no host field); assumed worst case is 40 people joining from one campus address in 10 s, about 4 requests each",
+        "expression": "not starts_with(http.request.uri.path, \"/_next/static/\") and not starts_with(http.request.uri.path, \"/brand/\") and not starts_with(http.request.uri.path, \"/icon.svg\")",
+        "action": "block",
+        "ratelimit": {
+          "characteristics": ["cf.colo.id", "ip.src"],
+          "period": 10,
+          "requests_per_period": 300,
+          "mitigation_timeout": 10
+        },
+        "enabled": true
+      }
+    ]
+  },
+  "pro": {
+    "rules": [
+      {
+        "description": "Leaderboard host: 300 non-asset requests per IP per 10 s, blocked for 60 s; assumed worst case is 40 people joining from one campus address in 10 s, about 4 requests each",
+        "expression": "http.host eq \"leaderboard.code-alumni.de\" and not starts_with(http.request.uri.path, \"/_next/static/\") and not starts_with(http.request.uri.path, \"/brand/\") and not starts_with(http.request.uri.path, \"/icon.svg\")",
+        "action": "block",
+        "action_parameters": {
+          "response": {
+            "status_code": 429,
+            "content_type": "text/html",
+            "content": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"refresh\" content=\"15\"><title>One moment</title></head><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#000;color:#fff;font:17px/1.5 system-ui,sans-serif;text-align:center\"><main><h1 style=\"margin:0 0 8px;font-size:28px\">One moment</h1><p style=\"margin:0;color:#ffffff99\">Too many requests came from your network. This page reloads by itself in 15 seconds.</p></main></body></html>"
+          }
+        },
+        "ratelimit": {
+          "characteristics": ["cf.colo.id", "ip.src"],
+          "period": 10,
+          "requests_per_period": 300,
+          "mitigation_timeout": 60
+        },
+        "enabled": true
+      },
+      {
+        "description": "Every other host on the zone: 600 requests per IP per 10 s, static files included; not measured: a page of about 60 files trips it when ten viewers behind one address open it within 10 s, so measure those sites or drop the rule",
+        "expression": "http.host ne \"leaderboard.code-alumni.de\"",
+        "action": "block",
+        "action_parameters": {
+          "response": {
+            "status_code": 429,
+            "content_type": "text/html",
+            "content": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"refresh\" content=\"15\"><title>One moment</title></head><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#000;color:#fff;font:17px/1.5 system-ui,sans-serif;text-align:center\"><main><h1 style=\"margin:0 0 8px;font-size:28px\">One moment</h1><p style=\"margin:0;color:#ffffff99\">Too many requests came from your network. This page reloads by itself in 15 seconds.</p></main></body></html>"
+          }
+        },
+        "ratelimit": {
+          "characteristics": ["cf.colo.id", "ip.src"],
+          "period": 10,
+          "requests_per_period": 600,
+          "mitigation_timeout": 10
+        },
+        "enabled": true
+      }
+    ]
+  }
+}

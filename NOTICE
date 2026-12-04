@@ -1,0 +1,51 @@
+Hall leaderboard
+================
+
+The source code in this repository is licensed under the MIT License (see
+LICENSE). The MIT licence does not cover the items below.
+
+Brand assets and names that are not licensed
+--------------------------------------------
+
+These belong to their owners. They are included so the project's own
+deployment can show them, and no licence to use them is granted to anyone
+else. If you fork or redeploy this project, replace them with your own.
+
+- The CODE wordmark and name: `public/brand/code-logo.svg` and
+  `components/CodeLogo.tsx`. Property of CODE University of Applied Sciences.
+- The name "CODE Alumni and Friends e.V." and the operator details in
+  `lib/copy.ts` and `wrangler.jsonc`. A fork must name its own operator.
+
+Trademarks
+----------
+
+WHOOP, Fitbit, Google, Google Health, Apple and Apple Watch are
+trademarks of their respective owners. They are named only to say which
+devices and services the software works with. This project is not affiliated
+with, endorsed by or sponsored by any of them.
+
+Third-party code
+----------------
+
+Icons in `components/Icon.tsx` are adapted from Lucide (https://lucide.dev),
+used under the ISC License:
+
+    ISC License
+
+    Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as
+    part of Feather (MIT). All other copyright (c) for Lucide are held by
+    Lucide Contributors 2022.
+
+    Permission to use, copy, modify, and/or distribute this software for any
+    purpose with or without fee is hereby granted, provided that the above
+    copyright notice and this permission notice appear in all copies.
+
+    THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+    WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+    MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+    ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+    WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+    ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+    OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+`db/supabase-ca.mjs` contains Supabase's public root certificate.

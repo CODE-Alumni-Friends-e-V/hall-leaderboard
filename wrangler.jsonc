@@ -1,0 +1,97 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "friends-leaderboard",
+  "account_id": "b39d415b1c2edd869044fec9d5f5338d",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    // Paths under these prefixes go to the asset layer, found or not: a file
+    // that exists is served, a missing one gets the asset layer's 404, and
+    // neither invokes (or bills) the Worker. The edge rule leaves the same
+    // prefixes out (lib/page-cache.ts ASSET_PREFIXES; test/wrangler-config.test.ts).
+    // Everything else runs the Worker first, including other files in the
+    // asset directory such as /BUILD_ID, which the asset layer used to serve.
+    "run_worker_first": ["/*", "!/_next/static/*", "!/brand/*", "!/icon.svg*"],
+    // OpenNext requires this with run_worker_first: Next serves public files
+    // at their exact path only, never at an .html alias.
+    "html_handling": "none"
+  },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  },
+  // Use the account plan's CPU limit (no override). The usage guard assumes
+  // Workers Paid; the Free plan has not been measured.
+  // Secrets stay in Cloudflare. Preserve any additional dashboard variables.
+  "keep_vars": true,
+  // Versions are not reachable on public workers.dev URLs. Branch previews
+  // (scripts/cloudflare.mjs preview) need this switched on deliberately.
+  "preview_urls": false,
+  "env": {
+    "production": {
+      // Exact hostname only: the apex domain is not routed to this Worker.
+      "routes": [{ "pattern": "leaderboard.code-alumni.de", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": {
+        "APP_URL": "https://leaderboard.code-alumni.de",
+        "SUPABASE_URL": "https://dldvlkzymttsodyqzvqf.supabase.co",
+        "ELIGIBLE_DOMAIN": "code.berlin",
+        "OPERATOR_CONTACT": "hello@code-alumni.de",
+        // The usage guard (lib/usage-budget.ts). CF_USAGE_TOKEN is a secret.
+        // BILLING_DAY is the day of the month Workers Paid renews.
+        "CF_ACCOUNT_ID": "b39d415b1c2edd869044fec9d5f5338d",
+        "BILLING_DAY": "2"
+      },
+      "hyperdrive": [{
+        "binding": "HYPERDRIVE",
+        "id": "2cd0f5b007254a9da498121c1a9d6b1f"
+      }],
+      // Generous shared-IP burst ceiling for a campus network; isolated to this app.
+      // PAGE_RATE_LIMITER counts page renders (not page-cache hits) per signed
+      // session, else per address (IPv6 per /64): lib/worker-rate-limit.ts,
+      // limit derived in README "Deployment requirements".
+      "ratelimits": [{
+        "name": "API_RATE_LIMITER",
+        "namespace_id": "73092026",
+        "simple": { "limit": 120, "period": 10 }
+      }, {
+        "name": "PAGE_RATE_LIMITER",
+        "namespace_id": "73092028",
+        "simple": { "limit": 100, "period": 10 }
+      }],
+      // The deployed version's id is part of every page-cache key
+      // (lib/page-cache.ts), so a new deployment never serves the old one's pages.
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      // Branch previews are off (preview_urls: false) and have no database or
+      // Supabase project: give them their own, and their own secrets, before
+      // ever enabling them (README, "Deploy to Cloudflare Workers").
+      "previews": {
+        "vars": {
+          "APP_URL": "https://preview-not-configured.invalid",
+          "SUPABASE_URL": "https://preview-not-configured.invalid",
+          "ELIGIBLE_DOMAIN": "code.berlin",
+          "OPERATOR_CONTACT": "hello@code-alumni.de"
+        },
+        "ratelimits": [{
+          "name": "API_RATE_LIMITER",
+          "namespace_id": "73092027",
+          "simple": { "limit": 120, "period": 10 }
+        }, {
+          "name": "PAGE_RATE_LIMITER",
+          "namespace_id": "73092029",
+          "simple": { "limit": 100, "period": 10 }
+        }],
+        "version_metadata": { "binding": "CF_VERSION_METADATA" }
+      },
+      // One Worker and one Supabase database. Only the deployed version
+      // receives the crons: the full sync daily at 05:30 UTC (07:30 Berlin in
+      // summer, 06:30 in winter) and the due sync every 15 minutes (lib/scheduled-sync.ts).
+      "triggers": { "crons": ["30 5 * * *", "*/15 * * * *"] }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`getLeaderboardData in demo mode > keeps board formatting and ranking deterministic 1`] = `
+[
+  {
+    "entries": [
+      [
+        "Mira S.",
+        1,
+        "16.3",
+        0,
+      ],
+      [
+        "Jonas",
+        2,
+        "14.0",
+        0,
+      ],
+      [
+        "Nadia",
+        3,
+        "13.7",
+        0,
+      ],
+      [
+        "Lea",
+        4,
+        "13.2",
+        0,
+      ],
+      [
+        "Mira B.",
+        5,
+        "11.9",
+        0,
+      ],
+    ],
+    "key": "strain",
+  },
+  {
+    "entries": [
+      [
+        "Mira S.",
+        1,
+        "88",
+        0,
+      ],
+      [
+        "Jonas",
+        2,
+        "84",
+        0,
+      ],
+      [
+        "Nadia",
+        3,
+        "83",
+        0,
+      ],
+      [
+        "Lea",
+        4,
+        "82",
+        1,
+      ],
+      [
+        "Mira B.",
+        5,
+        "80",
+        -1,
+      ],
+    ],
+    "key": "sleep",
+  },
+  {
+    "entries": [
+      [
+        "Jonas",
+        1,
+        "117",
+        0,
+      ],
+      [
+        "Mira S.",
+        2,
+        "106",
+        0,
+      ],
+      [
+        "Nadia",
+        3,
+        "95",
+        0,
+      ],
+      [
+        "Lea",
+        4,
+        "87",
+        0,
+      ],
+    ],
+    "key": "health",
+  },
+]
+`;
