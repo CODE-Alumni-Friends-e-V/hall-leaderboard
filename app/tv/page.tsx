@@ -63,7 +63,9 @@ export default async function TvPage({
 
   const posters = buildPosters(data);
   const welcome = posters.find((p) => p.kind === "welcome");
-  // The wall never learns a member's id: the rotator only needs a stable token.
+  // The welcome alert is keyed by a hash, not the newcomer's id: the rotator
+  // only needs a token that stays the same while the same member is new. Ids
+  // still reach the page as React keys on rows, as on the public boards.
   const alertKey = welcome ? createHash("sha256").update(welcome.newcomer.userId).digest("hex").slice(0, 12) : undefined;
   // University mode: the CODE account is the only gate, so the QR is just the join page.
   const joinUrl =

@@ -17,4 +17,4 @@ export {
   zoneLoad,
 } from "./strain";
 export { engineTrends, healthScores } from "./fitness";
-export { rankPercentile, windowStats, type UserWindowStats } from "./window";
+export { windowStats, type UserWindowStats } from "./window";

@@ -3,7 +3,7 @@ import Link from "next/link";
 import Icon, { type IconName } from "@/components/Icon";
 import { Rings } from "@/components/Ring";
 import { db, schema } from "@/db";
-import { universityStatus } from "@/lib/accounts";
+import { needsCodeSignIn, universityStatus } from "@/lib/accounts";
 import { DEVICE_RULE } from "@/lib/copy";
 import { inviteIsValid } from "@/lib/http";
 import { currentUserId } from "@/lib/session";
@@ -113,8 +113,9 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
   const askInvite = !university;
   const domain = university ? eligibleDomain() : null;
   const userId = await currentUserId();
-  const signedIn = Boolean(userId);
-  const needsCode = university && !signedIn;
+  // The same gate every start route applies, so a signed-in member without a
+  // CODE account is offered the CODE sign-in instead of devices that refuse them.
+  const needsCode = university && (await needsCodeSignIn());
   const whoop = whoopConfigured();
 
   let name: string | null = null;

@@ -11,7 +11,6 @@ import {
   medianDayStrainBySource,
   nightNeed,
   nightlyNeeds,
-  rankPercentile,
   recoveryScore,
   sleepScore,
   strainScale,
@@ -186,15 +185,6 @@ describe("strain", () => {
   });
 });
 
-describe("rankPercentile", () => {
-  it("maps first to 1, last to 0, solo to 1", () => {
-    expect(rankPercentile(1, 1)).toBe(1);
-    expect(rankPercentile(1, 5)).toBe(1);
-    expect(rankPercentile(5, 5)).toBe(0);
-    expect(rankPercentile(3, 5)).toBe(0.5);
-  });
-});
-
 describe("windowStats", () => {
   it("summarises a week of rows", () => {
     const rows = dailyRows(7, "2026-09-07", (i) => ({
@@ -202,7 +192,6 @@ describe("windowStats", () => {
       activeZoneMinutes: 30,
       dayLoad: i < 5 ? 40 : null,
       sleepMinutes: 450,
-      hrvSdnn: 50,
     }));
     const s = windowStats(rows);
     expect(s.daysWithData).toBe(7);
@@ -210,7 +199,6 @@ describe("windowStats", () => {
     // Two rows have no weighted load and fall back to AZM, so every day counts.
     expect(s.daysWithStrain).toBe(7);
     expect(s.avgDayStrain).toBeCloseTo((5 * dayStrain(40) + 2 * dayStrain(30)) / 7, 5);
-    expect(s.avgHrv).toBe(50);
   });
 
   it("averages the same daily recovery the dashboard shows", () => {

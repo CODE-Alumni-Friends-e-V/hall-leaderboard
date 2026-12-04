@@ -109,8 +109,6 @@ export interface BoardEntry extends Person {
   unit: string;
   /** 0..100 against the board's scale, for rings. */
   ringPct: number;
-  /** Raw numbers behind the score — only ever set on the viewer's own row. */
-  selfDetail: string | null;
   /** Previous-window rank minus current rank (positive = climbed). */
   delta: number | null;
   prevRank: number | null;
