@@ -328,8 +328,8 @@ cascades) and, with the service-role key configured, the Supabase Auth user.
   new deployment for a few days and watch for violations before enforcing.
 - Database connections use verified TLS. Node supports `DATABASE_SSL_CA` for
   a private CA; Hyperdrive verifies the Supabase origin with `verify-full`.
-- The Worker limits API bursts to 120 requests per 10 seconds per client IP
-  at each Cloudflare location (`lib/worker-rate-limit.ts`). The signed WHOOP
+- The Worker limits API bursts to 120 requests per 10 seconds per client
+  address (IPv6 by /64) at each Cloudflare location (`lib/worker-rate-limit.ts`). The signed WHOOP
   webhook route is excluded (any other path under `/api/webhooks/` is not);
   it refuses a request without its two signature headers before reading the
   body. This generous campus-IP ceiling
