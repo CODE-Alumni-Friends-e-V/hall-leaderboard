@@ -93,7 +93,7 @@ export function buildDailyEdition(users: User[], resolved: Map<string, DailyMetr
         userId: user.id, displayName: user.displayName, avatarEmoji: user.avatarEmoji,
         avatarOptions: user.avatarOptions ?? null, rank: 0, score,
         value: meta.format(score), unit: meta.unit, ringPct: ringPctOf(meta.scale, score),
-        selfDetail: null, delta: null, prevRank: null, staleDays: null,
+        delta: null, prevRank: null, staleDays: null,
       });
     }
     // Public names can repeat ("Max" twice), so the id settles what they leave tied.

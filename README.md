@@ -45,10 +45,16 @@ Demo mode is ignored in a production build on purpose.
 
 ## Run it with real data
 
+This runs your own copy: your own database, your own server (or Worker) and
+your own provider apps (a Google OAuth client, optionally a WHOOP app).
+Nothing connects to an existing deployment.
+
 1. `cp .env.example .env.local` and fill in the values it documents. The
    minimum for a local database is `DATABASE_URL`, `AUTH_SECRET`,
-   `INVITE_CODE`, `CRON_SECRET`, `APP_URL`, and one provider's client id and
-   secret.
+   `INVITE_CODE`, `CRON_SECRET`, `APP_URL`, and the Google client id and
+   secret (a WHOOP app is optional). That minimum runs legacy (small-group)
+   mode, where the invite code is the gate. [University mode](#university-mode)
+   also needs a Supabase project and a Google Workspace domain.
 2. `npm ci`
 3. Database: `DATABASE_URL='postgresql://…' npm run db:migrate` (see
    "Database" below). The script reads `DATABASE_URL` from the shell, not
@@ -59,7 +65,8 @@ Demo mode is ignored in a production build on purpose.
    API roles out, and `npm run db:push` does neither.
 4. `npm run dev`
 
-Checks that must be green before a PR, the same ones CI runs:
+Checks that must be green before a PR, the ones CI's `check` job runs
+(CodeQL, dependency review and workflow linting run separately):
 `npm run typecheck` (it generates the Worker types first), `npm run lint`,
 `npm run check:palette`, `npm run test:coverage` (the tests plus the coverage
 thresholds), `npm run audit:prod`, `npm run build`, `npm run build:cf`, and
@@ -171,6 +178,11 @@ Postgres via Drizzle. Two paths:
   `0008` locks the Supabase Data API out: row level security on every
   table and no privileges for `anon` or `authenticated` on `public` — the
   app reaches Postgres directly and uses Supabase for Auth only.
+  The app connects as `friends_app`, the restricted runtime role that
+  `20260922130834_leaderboard_runtime_role.sql` creates, not as the owner
+  role that runs the migrations. The migration creates it without login or
+  password: as the owner, run `alter role friends_app login password '…'`
+  once, then use that role's URL as `DATABASE_URL`.
 - `npm run db:push` — `drizzle-kit push` from `db/schema.ts`, for a
   **throwaway local Postgres only**. It creates the tables with **no row
   level security and none of the role lockdown**. Never run it against a
@@ -316,8 +328,8 @@ cascades) and, with the service-role key configured, the Supabase Auth user.
   new deployment for a few days and watch for violations before enforcing.
 - Database connections use verified TLS. Node supports `DATABASE_SSL_CA` for
   a private CA; Hyperdrive verifies the Supabase origin with `verify-full`.
-- The Worker limits API bursts to 120 requests per 10 seconds per client IP
-  at each Cloudflare location (`lib/worker-rate-limit.ts`). The signed WHOOP
+- The Worker limits API bursts to 120 requests per 10 seconds per client
+  address (IPv6 by /64) at each Cloudflare location (`lib/worker-rate-limit.ts`). The signed WHOOP
   webhook route is excluded (any other path under `/api/webhooks/` is not);
   it refuses a request without its two signature headers before reading the
   body. This generous campus-IP ceiling
@@ -374,7 +386,7 @@ with these settings:
 | Build command | `npm run build:cf` |
 | Deploy command | `npm run deploy:prod` |
 | Non-production branch builds | disabled |
-| Build variable `NODE_VERSION` | `22` |
+| Build variable `NODE_VERSION` | not set (delete it if an earlier setup added `22`); Node 24 comes from `.nvmrc` |
 
 No database migration runs during a build or a deployment. Apply an additive
 migration to the production database before merging the code that reads it;

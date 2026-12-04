@@ -17,12 +17,8 @@ export interface UserWindowStats {
   /** Mean recovery against this window's supplied baseline, for personal summaries. */
   avgRecovery: number | null;
   avgSleepMinutes: number | null;
-  avgSleepEfficiency: number | null;
-  avgDeepMinutes: number | null;
-  avgRemMinutes: number | null;
   avgRestingHr: number | null;
   avgVo2max: number | null;
-  avgHrv: number | null;
   /** Which device produced avgVo2max, since every vendor estimates it differently. */
   vo2Source: Source | null;
   avgBreathingRate: number | null;
@@ -70,23 +66,9 @@ export function windowStats(
     avgSleepScore: avg(sleepScores),
     avgRecovery: avg(recovery),
     avgSleepMinutes: avg(nums((r) => r.sleepMinutes)),
-    avgSleepEfficiency: avg(nums((r) => r.sleepEfficiency)),
-    avgDeepMinutes: avg(nums((r) => r.deepMinutes)),
-    avgRemMinutes: avg(nums((r) => r.remMinutes)),
     avgRestingHr: avg(nums((r) => r.restingHeartRate)),
     avgVo2max: avg(nums((r) => r.vo2maxEstimate)),
-    // Apple reports SDNN where the others report RMSSD. Falling back is safe
-    // ONLY because one member's rows come from one resolved source, so every
-    // value in a given baseline is the same metric and recovery scores the
-    // RATIO to it. Never average or compare HRV ACROSS members.
-    avgHrv: avg(nums((r) => r.hrvDailyRmssd ?? r.hrvSdnn)),
     vo2Source,
     avgBreathingRate: avg(nums((r) => r.breathingRate)),
   };
-}
-
-/** Percentile of a rank within a board: 1st of n → 1.0, last → 0.0, solo → 1.0. */
-export function rankPercentile(rank: number, n: number): number {
-  if (n <= 1) return 1;
-  return (n - rank) / (n - 1);
 }

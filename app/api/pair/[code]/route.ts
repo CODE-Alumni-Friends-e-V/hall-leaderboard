@@ -17,10 +17,19 @@ export const dynamic = "force-dynamic";
  * Single use: the code is cleared in the same update that stores the hash, and
  * that update is conditional on the code still being unredeemed, so two phones
  * racing the same code cannot both win.
+ *
+ * Every response is `no-store`: the success body carries a token that never
+ * expires, so no cache between here and the phone may keep a copy.
  */
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ code: string }> }) {
+  const res = await redeem((await params).code);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
+async function redeem(raw: string | undefined): Promise<NextResponse> {
   if (!appleEnabled()) return fail(404, "not found");
-  const code = ((await params).code ?? "").trim().toUpperCase();
+  const code = (raw ?? "").trim().toUpperCase();
   if (!code) return fail(400, "missing code");
 
   const token = newToken();

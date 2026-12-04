@@ -16,7 +16,7 @@ describe("daily editions", () => {
     expect(edition).toMatchObject({ date, dateLabel: "Monday 7 September", memberCount: 2, reportedCount: 1 });
     const strain = edition.boards.find((b) => b.key === "strain")!;
     expect(strain.entries).toHaveLength(1);
-    expect(strain.entries[0]).toMatchObject({ userId: "today", score: dayStrain(10), rank: 1, delta: null, selfDetail: null });
+    expect(strain.entries[0]).toMatchObject({ userId: "today", score: dayStrain(10), rank: 1, delta: null });
     expect(buildDailyEdition(users, rows, "2026-09-06").boards.find((b) => b.key === "strain")!.entries).toHaveLength(2);
   });
 

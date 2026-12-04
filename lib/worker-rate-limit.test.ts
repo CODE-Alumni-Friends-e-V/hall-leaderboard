@@ -27,6 +27,21 @@ describe("Worker API burst protection", () => {
     expect(limit.mock.calls).toEqual([[{ key: "leaderboard-api:192.0.2.1" }], [{ key: "leaderboard-api:192.0.2.1" }]]);
   });
 
+  it("buckets IPv6 clients by /64, unwraps IPv4-mapped addresses, and falls back to unknown", async () => {
+    const limit = vi.fn().mockResolvedValue({ success: true });
+    for (const ip of ["2001:db8:1:2:aaaa::1", "2001:DB8:0001:0002:bbbb:cccc:dddd:eeee", "2001:db8:1:3::1", "::ffff:192.0.2.7", "   "]) {
+      const request = new Request("https://board.example/api/me", { headers: { "cf-connecting-ip": ip } });
+      expect(await limitApiRequest(request, { limit })).toBeNull();
+    }
+    expect(limit.mock.calls).toEqual([
+      [{ key: "leaderboard-api:2001:db8:1:2::/64" }],
+      [{ key: "leaderboard-api:2001:db8:1:2::/64" }],
+      [{ key: "leaderboard-api:2001:db8:1:3::/64" }],
+      [{ key: "leaderboard-api:192.0.2.7" }],
+      [{ key: "leaderboard-api:unknown" }],
+    ]);
+  });
+
   it("returns a non-cacheable 429 with retry guidance when the burst limit is reached", async () => {
     const limit = vi.fn().mockResolvedValue({ success: false });
     const response = await limitApiRequest(new Request("https://board.example/api/me"), { limit });

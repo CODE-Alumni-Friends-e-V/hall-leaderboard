@@ -141,35 +141,6 @@ export function formatHours(minutes: number): string {
   return `${h} h ${String(m).padStart(2, "0")} m`;
 }
 
-/** Raw numbers behind a board's score — shown only to the owner of the row. */
-function selfDetails(stats: ReturnType<typeof windowStats>): Record<string, string | null> {
-  const parts = {
-    sleep:
-      stats.avgSleepMinutes != null
-        ? [
-            formatHours(stats.avgSleepMinutes),
-            stats.avgDeepMinutes != null && stats.avgRemMinutes != null && stats.avgSleepMinutes > 0
-              ? `${Math.round(((stats.avgDeepMinutes + stats.avgRemMinutes) / stats.avgSleepMinutes) * 100)}% deep+REM`
-              : null,
-            stats.avgSleepEfficiency != null ? `${Math.round(stats.avgSleepEfficiency)}% efficient` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")
-        : null,
-    health:
-      stats.avgRestingHr != null
-        ? [
-            `${Math.round(stats.avgRestingHr)} bpm resting`,
-            stats.avgVo2max != null ? `VO₂ ${stats.avgVo2max.toFixed(1)}` : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")
-        : null,
-    recovery: stats.avgHrv != null ? `${Math.round(stats.avgHrv)} ms HRV` : null,
-  };
-  return { strain: null, ...parts };
-}
-
 interface Source {
   users: User[];
   identities: Identity[];
@@ -178,10 +149,9 @@ interface Source {
   viewerUserId: string | null;
 }
 
-/** Demo mode pretends the first fake member is "you" so the self-detail UI is visible. */
 function demoSource(viewerUserId: string | null): Source {
   const { users, allRows } = demoData();
-  return { users, identities: [], baselineRows: allRows, viewerUserId: viewerUserId ?? users[0]?.id ?? null };
+  return { users, identities: [], baselineRows: allRows, viewerUserId };
 }
 
 /**
@@ -239,17 +209,9 @@ export async function getLeaderboardData(viewer?: string | null): Promise<Leader
   const current = buildBoardScores(users, rowsByUser, baselines, weekSeries, trend);
   const previous = buildBoardScores(users, prevByUser, baselines, previousSeries, trend);
   const userById = new Map(users.map((u) => [u.id, u]));
-  const viewerStats = viewerUserId
-    ? windowStats(rowsByUser.get(viewerUserId) ?? [], baselines.get(viewerUserId) ?? EMPTY_BASELINE)
-    : null;
-  const viewerDetails = viewerStats ? selfDetails(viewerStats) : null;
 
   const boards = BOARD_META.map((meta) =>
-    boardOf(meta, rank(current[meta.key]), rank(previous[meta.key]), {
-      userById,
-      stale,
-      selfDetail: (userId) => (userId === viewerUserId ? viewerDetails?.[meta.key] ?? null : null),
-    }),
+    boardOf(meta, rank(current[meta.key]), rank(previous[meta.key]), { userById, stale }),
   );
 
   const newcomers = findNewcomers(users, boards);
@@ -293,7 +255,7 @@ function boardOf(
   meta: (typeof BOARD_META)[number],
   curr: ReturnType<typeof rank>,
   prev: ReturnType<typeof rank>,
-  ctx: { userById: Map<string, User>; stale: Map<string, number>; selfDetail: (userId: string) => string | null },
+  ctx: { userById: Map<string, User>; stale: Map<string, number> },
 ): Board {
   const entries: BoardEntry[] = [];
   for (const [userId, r] of curr) {
@@ -309,7 +271,6 @@ function boardOf(
       value: meta.format(r.score),
       unit: meta.unit,
       ringPct: ringPctOf(meta.scale, r.score),
-      selfDetail: ctx.selfDetail(userId),
       score: r.score,
       delta: prevRank == null ? null : prevRank - r.rank,
       prevRank,

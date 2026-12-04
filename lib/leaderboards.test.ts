@@ -69,15 +69,6 @@ describe("getLeaderboardData in demo mode", () => {
       }));
     expect(stable).toMatchSnapshot();
   });
-
-  it("marks the viewer's own rows only", async () => {
-    const data = (await getLeaderboardData("demo-1"))!;
-    for (const board of data.boards) {
-      for (const e of board.entries) {
-        if (e.userId !== "demo-1") expect(e.selfDetail).toBeNull();
-      }
-    }
-  });
 });
 
 describe("memberJoinedAt", () => {

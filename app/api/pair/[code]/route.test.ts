@@ -40,6 +40,9 @@ describe("GET /api/pair/[code]", () => {
     expect(body.token).toHaveLength(43);
     // The endpoint comes from APP_URL, never from the request's own host.
     expect(body.endpoint).toBe("https://board.example/api/ingest/apple");
+    // The token never expires, so no cache may keep either answer.
+    expect(winner.headers.get("cache-control")).toBe("no-store");
+    expect((a.status === 200 ? b : a).headers.get("cache-control")).toBe("no-store");
 
     const [row] = await tdb().select().from(schema.applePairings);
     expect(row.pairCode).toBeNull();
@@ -53,9 +56,13 @@ describe("GET /api/pair/[code]", () => {
       { id: "used", userId: "u1", pairCode: "USEDUSED", pairCodeExpiresAt: new Date(Date.now() + 60_000), tokenHash: "x" },
     ]);
     for (const code of ["EXPIRED2", "REVOKED2", "USEDUSED", "NOPE"]) {
-      expect((await call(code)).status, code).toBe(404);
+      const res = await call(code);
+      expect(res.status, code).toBe(404);
+      expect(res.headers.get("cache-control"), code).toBe("no-store");
     }
-    expect((await call("")).status).toBe(400);
+    const empty = await call("");
+    expect(empty.status).toBe(400);
+    expect(empty.headers.get("cache-control")).toBe("no-store");
   });
 
   it("is not there at all while Apple Watch is switched off", async () => {
