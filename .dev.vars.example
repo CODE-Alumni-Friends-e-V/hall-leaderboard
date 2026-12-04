@@ -1,30 +1,39 @@
-# Local values for `wrangler dev` / `npm run preview` (the Worker build).
-# Copy to .dev.vars.production (gitignored). Hyperdrive is selected with
-# --env production. For LOCAL emulation, export this in your shell:
-# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://...
-# Use a disposable loopback PostgreSQL database for tests that change data.
-# Do not add DATABASE_URL or the origin password to Worker secrets.
+# Local values for the Worker build (`wrangler dev` / `npm run preview`).
+# Copy to .dev.vars.production (gitignored); never commit real values.
+# What each variable means: .env.example. Only the differences are noted here.
+#
+# No DATABASE_URL or DATABASE_SSL_CA: a Worker reaches the database only
+# through the HYPERDRIVE binding. For local emulation, export a disposable
+# local database URI in your shell (not in this file):
+#   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://...
+#
+# The committed wrangler.jsonc carries the maintainers' production values
+# (account_id, route, Hyperdrive id, APP_URL, SUPABASE_URL, ELIGIBLE_DOMAIN,
+# OPERATOR_CONTACT, CF_ACCOUNT_ID, BILLING_DAY). Change them to your own
+# first. A value here overrides wrangler.jsonc, an empty one included.
+#
+# wrangler dev sends the route's host as the Origin, so set the route to a
+# host of your own and put that host here, with http://. Never localhost:
+# every POST would fail its origin check. With the committed route, sign-in
+# redirects and the TV's join QR would lead to the maintainers' live site.
+APP_URL=http://your-route-host.example
+AUTH_SECRET=
+AUTH_SECRET_PREVIOUS=
+CRON_SECRET=
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 WHOOP_CLIENT_ID=
 WHOOP_CLIENT_SECRET=
-# wrangler dev presents requests with the host of the production route in
-# wrangler.jsonc as their Origin, so the origin checks on POST routes pass
-# only with that host here (the value below is this deployment's). Links the
-# app writes into pages, such as the TV's join QR, then point at that host.
-APP_URL=http://leaderboard.code-alumni.de
-AUTH_SECRET=
-AUTH_SECRET_PREVIOUS=
-# Legacy mode only; university mode asks for no invite code.
 INVITE_CODE=
-CRON_SECRET=
-# University mode: set all three (SUPABASE_URL, SUPABASE_ANON_KEY,
-# ELIGIBLE_DOMAIN) or leave all three empty. Some but not all shows
-# "Joining is paused".
+# Empty university vars mean small-group mode with INVITE_CODE. University mode
+# needs your own SUPABASE_URL, SUPABASE_ANON_KEY and ELIGIBLE_DOMAIN together.
 SUPABASE_URL=
 SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
 ELIGIBLE_DOMAIN=
-APPLE_ENABLED=
+SUPABASE_SERVICE_ROLE_KEY=
 OPERATOR_CONTACT=
+# Optional: turns on the usage guard (Worker only; it also reads
+# CF_ACCOUNT_ID and BILLING_DAY from wrangler.jsonc).
+CF_USAGE_TOKEN=
+APPLE_ENABLED=
 CSP_REPORT_ONLY=
