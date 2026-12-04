@@ -108,10 +108,16 @@ export async function refreshAccessToken(refreshToken: string): Promise<TokenRes
 
 export async function revokeToken(token: string): Promise<void> {
   // Revoking the refresh token also invalidates derived access tokens.
-  const res = await fetch(`${REVOKE_URL}?token=${encodeURIComponent(token)}`, { method: "POST", signal: upstreamSignal() });
+  const res = await fetch(REVOKE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token }),
+    signal: upstreamSignal(),
+  });
   // 400 = already revoked/expired; treat as success so disconnect always completes.
   if (!res.ok && res.status !== 400) {
-    throw new Error(`Token revoke failed (${res.status}): ${await res.text()}`);
+    void res.body?.cancel().catch(() => {});
+    throw new Error(`Token revoke failed (${res.status})`);
   }
 }
 

@@ -13,7 +13,7 @@ export async function limitApiRequest(request: Request, limiter: RateLimit): Pro
 
   // Cloudflare supplies this header at the public ingress. Forwarded headers,
   // query parameters and unsigned cookies must not let a caller choose a bucket.
-  const key = `leaderboard-api:${request.headers.get("cf-connecting-ip") || "unknown"}`;
+  const key = `leaderboard-api:${addressBucket(request.headers.get("cf-connecting-ip")) || "unknown"}`;
   try {
     if ((await limiter.limit({ key })).success) return null;
   } catch {
