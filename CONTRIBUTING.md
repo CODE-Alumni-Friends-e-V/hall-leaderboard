@@ -19,8 +19,8 @@ Found a security problem? Do not open an issue or a PR for it. See
 
 ## Develop without any accounts
 
-You need Node 22 and npm. No database, no provider accounts and no
-credentials are required:
+You need Node 24 (the version in `.nvmrc`) and npm. No database, no provider
+accounts and no credentials are required:
 
 ```bash
 npm ci
@@ -89,8 +89,10 @@ npm run build:cf       # the Worker build; runs without Cloudflare credentials, 
 npm run test:e2e       # demo-mode browser smoke; `npx playwright install chromium` once
 ```
 
-CI runs exactly these on every pull request. For anything that changes a
-page or the TV, attach a screenshot from demo mode.
+The `check` job in CI runs exactly these on every pull request. Pull requests
+also run CodeQL and a dependency review, and changes under `.github/` run
+actionlint and zizmor. For anything that changes a page or the TV, attach a
+screenshot from demo mode.
 
 Keep pull requests small and focused. The PR template asks whether the
 README and the privacy copy are still true; answer it.
