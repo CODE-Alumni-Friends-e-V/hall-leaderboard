@@ -17,6 +17,8 @@ export default defineConfig({
   timeout: 60_000,
   retries: 1,
   workers: 2,
+  // Tests share no state, so both workers also split the long list of routes in smoke.spec.ts.
+  fullyParallel: true,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: BASE,
