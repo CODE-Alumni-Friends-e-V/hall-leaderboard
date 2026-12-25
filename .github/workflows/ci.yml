@@ -39,12 +39,13 @@ jobs:
         run: npm run test:coverage
       - name: Production dependency audit (high and above, explicit allowlist)
         run: npm run audit:prod
-      - name: Build
-        run: npm run build
-      - name: Worker build (OpenNext for Cloudflare)
-        run: npm run build:cf
+      # OpenNext runs `npm run build` itself, so this is the only Next.js build. --ignore-scripts
+      # skips the prebuild:cf hook: its cf:types and lint already ran in the steps above.
+      - name: Worker build (Next.js and OpenNext for Cloudflare)
+        run: npm run build:cf --ignore-scripts
+      # The smoke test runs headless, which uses only the headless shell, not the full browser.
       - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Demo-mode smoke
         run: npm run test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

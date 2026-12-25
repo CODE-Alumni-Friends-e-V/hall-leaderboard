@@ -69,7 +69,7 @@ Checks that must be green before a PR, the ones CI's `check` job runs
 (CodeQL, dependency review and workflow linting run separately):
 `npm run typecheck` (it generates the Worker types first), `npm run lint`,
 `npm run check:palette`, `npm run test:coverage` (the tests plus the coverage
-thresholds), `npm run audit:prod`, `npm run build`, `npm run build:cf`, and
+thresholds), `npm run audit:prod`, `npm run build:cf` (it runs `npm run build`), and
 the demo-mode browser smoke `npm run test:e2e` after a one-time
 `npx playwright install chromium`.
 
