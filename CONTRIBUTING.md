@@ -84,12 +84,11 @@ npm run lint
 npm run check:palette
 npm run test:coverage  # the tests, plus the coverage thresholds in vitest.config.mts
 npm run audit:prod     # production dependencies, high and above; needs the network
-npm run build
-npm run build:cf       # the Worker build; runs without Cloudflare credentials, as in CI
+npm run build:cf       # the Next.js and Worker build; runs without Cloudflare credentials, as in CI
 npm run test:e2e       # demo-mode browser smoke; `npx playwright install chromium` once
 ```
 
-The `check` job in CI runs exactly these on every pull request. Pull requests
+The `check` job in CI runs these checks on every pull request. Pull requests
 also run CodeQL and a dependency review, and changes under `.github/` run
 actionlint and zizmor. For anything that changes a page or the TV, attach a
 screenshot from demo mode.
